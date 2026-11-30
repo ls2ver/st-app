@@ -78,7 +78,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.rgb(17, 19, 26)
         window.navigationBarColor = Color.rgb(17, 19, 26)
-        window.keepScreenOn = true
+        window.decorView.keepScreenOn = true
         buildUi()
 
         if (!isTermuxInstalled()) {
