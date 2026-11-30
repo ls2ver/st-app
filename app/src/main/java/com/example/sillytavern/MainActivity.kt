@@ -41,17 +41,19 @@ class MainActivity : AppCompatActivity() {
         path + "termux-wake-lock; cd ~/SillyTavern && npm start",
         "$home/SillyTavern")
 
-    // 세션 2: copilot-api (별도 세션)
-    runInTermux(bash,
-        path + "npx copilot-api@latest start",
-        home)
+    // 세션 2: copilot-api
+runInTermux(bash,
+    path + "export HOME=$home; export PREFIX=/data/data/com.termux/files/usr; " +
+    "cd $home; pkill -f copilot-api; " +
+    "npx -y copilot-api@latest start > $home/copilot.log 2>&1",
+    home)
 }
 
 private fun runInTermux(bash: String, cmd: String, workdir: String) {
     val i = Intent("com.termux.RUN_COMMAND").apply {
         setClassName("com.termux", "com.termux.app.RunCommandService")
         putExtra("com.termux.RUN_COMMAND_PATH", bash)
-        putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c", cmd))
+        putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-lc", cmd))
         putExtra("com.termux.RUN_COMMAND_WORKDIR", workdir)
         putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
     }
