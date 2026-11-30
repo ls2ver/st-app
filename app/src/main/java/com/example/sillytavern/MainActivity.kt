@@ -44,7 +44,7 @@ class MainActivity : AppCompatActivity() {
     // 세션 2: copilot-api
 runInTermux(bash,
     path + "export HOME=$home; export PREFIX=/data/data/com.termux/files/usr; " +
-    "cd $home; pkill -f copilot-api; " +
+    "cd $home; pkill -f 'node.*copilot-api' || true; " +
     "npx -y copilot-api@latest start > $home/copilot.log 2>&1",
     home)
 }
