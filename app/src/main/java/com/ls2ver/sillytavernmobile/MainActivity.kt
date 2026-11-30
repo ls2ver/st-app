@@ -272,7 +272,7 @@ class MainActivity : AppCompatActivity() {
                     lastApiReady = api
                     apiText.text = "SillyTavern ${if (st) "● 연결됨" else "○ 대기 중"}     Copilot API ${if (api) "● 연결됨" else "○ 대기 중"}"
                     apiText.setTextColor(if (st && api) Color.rgb(119, 224, 166) else Color.rgb(180, 185, 202))
-                    if (st && !pageLoaded) {
+                    if (st && (!pageLoaded || webView.url.isNullOrBlank())) {
                         pageLoaded = true
                         webView.loadUrl(ST_URL)
                         loadingPanel.visibility = View.GONE
@@ -346,6 +346,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    override fun onResume() {
+        super.onResume()
+        if (::webView.isInitialized && !destroyed) {
+            webView.onResume()
+            if (webView.url.isNullOrBlank()) pageLoaded = false
+            scheduleProbe(300)
+        }
+    }
+
+    override fun onPause() {
+        if (::webView.isInitialized) webView.onPause()
+        super.onPause()
+    }
 
     override fun onDestroy() {
         destroyed = true
