@@ -24,7 +24,6 @@ class MainActivity : AppCompatActivity() {
         }
         web.webViewClient = object : WebViewClient() {
             override fun onReceivedError(v: WebView, r: WebResourceRequest, e: WebResourceError) {
-                // 서버가 아직 안 떴으면 2초 뒤 재시도
                 if (r.isForMainFrame)
                     Handler(Looper.getMainLooper()).postDelayed({ v.loadUrl(url) }, 2000)
             }
@@ -33,32 +32,25 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startServer() {
-    val bash = "/data/data/com.termux/files/usr/bin/bash"
-    val path = "export PATH=/data/data/com.termux/files/usr/bin:\$PATH; "
-
-    // 세션 1: SillyTavern
-    runInTermux(bash,
-        path + "termux-wake-lock; cd ~/SillyTavern && npm start",
-        "$home/SillyTavern")
-
-    // 세션 2: copilot-api
-runInTermux(bash,
-    path + "export HOME=$home; export PREFIX=/data/data/com.termux/files/usr; " +
-    "cd $home; pkill -f 'node.*copilot-api' || true; " +
-    "copilot-api start > $home/copilot.log 2>&1",
-    home)
-}
-
-private fun runInTermux(bash: String, cmd: String, workdir: String) {
-    val i = Intent("com.termux.RUN_COMMAND").apply {
-        setClassName("com.termux", "com.termux.app.RunCommandService")
-        putExtra("com.termux.RUN_COMMAND_PATH", bash)
-        putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-lc", cmd))
-        putExtra("com.termux.RUN_COMMAND_WORKDIR", workdir)
-        putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
+        val bash = "/data/data/com.termux/files/usr/bin/bash"
+        val cmd = "export PATH=/data/data/com.termux/files/usr/bin:\$PATH; " +
+            "export HOME=$home; cd $home; " +
+            "(pgrep -f 'node.*copilot-api' >/dev/null || " +
+            "setsid nohup copilot-api start > $home/copilot.log 2>&1 < /dev/null &); " +
+            "termux-wake-lock; cd $home/SillyTavern && npm start"
+        runInTermux(bash, cmd, home)
     }
-    try { startService(i) } catch (e: Exception) { e.printStackTrace() }
-}
+
+    private fun runInTermux(bash: String, cmd: String, workdir: String) {
+        val i = Intent("com.termux.RUN_COMMAND").apply {
+            setClassName("com.termux", "com.termux.app.RunCommandService")
+            putExtra("com.termux.RUN_COMMAND_PATH", bash)
+            putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-lc", cmd))
+            putExtra("com.termux.RUN_COMMAND_WORKDIR", workdir)
+            putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
+        }
+        try { startService(i) } catch (e: Exception) { e.printStackTrace() }
+    }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
