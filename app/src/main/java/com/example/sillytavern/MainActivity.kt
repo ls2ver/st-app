@@ -32,21 +32,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startServer() {
-        val bash = "/data/data/com.termux/files/usr/bin/bash"
-        val cmd = "export PATH=/data/data/com.termux/files/usr/bin:\$PATH; " +
-            "export HOME=$home; cd $home; " +
-            "(pgrep -f 'node.*copilot-api' >/dev/null || " +
-            "setsid nohup copilot-api start > $home/copilot.log 2>&1 < /dev/null &); " +
-            "termux-wake-lock; cd $home/SillyTavern && npm start"
-        runInTermux(bash, cmd, home)
-    }
-
-    private fun runInTermux(bash: String, cmd: String, workdir: String) {
         val i = Intent("com.termux.RUN_COMMAND").apply {
             setClassName("com.termux", "com.termux.app.RunCommandService")
-            putExtra("com.termux.RUN_COMMAND_PATH", bash)
-            putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-lc", cmd))
-            putExtra("com.termux.RUN_COMMAND_WORKDIR", workdir)
+            putExtra("com.termux.RUN_COMMAND_PATH",
+                "/data/data/com.termux/files/usr/bin/bash")
+            putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("$home/start-st.sh"))
+            putExtra("com.termux.RUN_COMMAND_WORKDIR", home)
             putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
         }
         try { startService(i) } catch (e: Exception) { e.printStackTrace() }
