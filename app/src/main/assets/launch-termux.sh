@@ -54,7 +54,7 @@ elif pid_alive "$PID_DIR/copilot-api.pid"; then
 else
     rm -f "$PID_DIR/copilot-api.pid"
     echo "Starting: npx --yes copilot-api@latest start"
-    nohup "$PREFIX/bin/npx" --yes copilot-api@latest start \
+    setsid -f "$PREFIX/bin/npx" --yes copilot-api@latest start \
         >> "$LOG_DIR/copilot-api.log" 2>&1 < /dev/null &
     echo $! > "$PID_DIR/copilot-api.pid"
     echo "Copilot API launcher PID: $(cat "$PID_DIR/copilot-api.pid")"
@@ -69,7 +69,7 @@ else
     rm -f "$PID_DIR/sillytavern.pid"
     echo "Starting SillyTavern from $HOME/SillyTavern with npm start"
     cd "$HOME/SillyTavern" || exit 1
-    nohup "$PREFIX/bin/npm" start \
+    setsid -f "$PREFIX/bin/npm" start \
         >> "$LOG_DIR/sillytavern.log" 2>&1 < /dev/null &
     echo $! > "$PID_DIR/sillytavern.pid"
     echo "SillyTavern launcher PID: $(cat "$PID_DIR/sillytavern.pid")"
