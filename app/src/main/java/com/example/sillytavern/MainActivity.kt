@@ -33,18 +33,30 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startServer() {
-        val i = Intent("com.termux.RUN_COMMAND").apply {
-            setClassName("com.termux", "com.termux.app.RunCommandService")
-            putExtra("com.termux.RUN_COMMAND_PATH",
-                "/data/data/com.termux/files/usr/bin/bash")
-            putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c",
-                "export PATH=/data/data/com.termux/files/usr/bin:\$PATH; " +
-                "termux-wake-lock; node server.js"))
-            putExtra("com.termux.RUN_COMMAND_WORKDIR", "$home/SillyTavern")
-            putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
-        }
-        try { startService(i) } catch (e: Exception) { e.printStackTrace() }
+    val bash = "/data/data/com.termux/files/usr/bin/bash"
+    val path = "export PATH=/data/data/com.termux/files/usr/bin:\$PATH; "
+
+    // 세션 1: SillyTavern
+    runInTermux(bash,
+        path + "termux-wake-lock; cd ~/SillyTavern && npm start",
+        "$home/SillyTavern")
+
+    // 세션 2: copilot-api (별도 세션)
+    runInTermux(bash,
+        path + "npx copilot-api@latest start",
+        home)
+}
+
+private fun runInTermux(bash: String, cmd: String, workdir: String) {
+    val i = Intent("com.termux.RUN_COMMAND").apply {
+        setClassName("com.termux", "com.termux.app.RunCommandService")
+        putExtra("com.termux.RUN_COMMAND_PATH", bash)
+        putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c", cmd))
+        putExtra("com.termux.RUN_COMMAND_WORKDIR", workdir)
+        putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
     }
+    try { startService(i) } catch (e: Exception) { e.printStackTrace() }
+}
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
