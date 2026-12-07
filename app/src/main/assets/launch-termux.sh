@@ -53,11 +53,16 @@ elif pid_alive "$PID_DIR/copilot-api.pid"; then
     echo "Copilot API launcher is already running (PID $(cat "$PID_DIR/copilot-api.pid")). Waiting for it to become ready."
 else
     rm -f "$PID_DIR/copilot-api.pid"
-    echo "Starting: npx --yes copilot-api@latest start"
-    nohup "$PREFIX/bin/npx" --yes copilot-api@latest start \
-        >> "$LOG_DIR/copilot-api.log" 2>&1 < /dev/null &
-    echo $! > "$PID_DIR/copilot-api.pid"
-    echo "Copilot API launcher PID: $(cat "$PID_DIR/copilot-api.pid")"
+    COPILOT_MAIN="$(find "$HOME/.npm/_npx" -path '*/node_modules/copilot-api/dist/main.js' -print -quit)"
+    if [ -n "$COPILOT_MAIN" ] && [ -f "$COPILOT_MAIN" ]; then
+        echo "Starting Copilot API directly: $COPILOT_MAIN"
+        nohup "$PREFIX/bin/node" "$COPILOT_MAIN" start \
+            >> "$LOG_DIR/copilot-api.log" 2>&1 < /dev/null &
+        echo $! > "$PID_DIR/copilot-api.pid"
+        echo "Copilot API PID: $(cat "$PID_DIR/copilot-api.pid")"
+    else
+        echo "ERROR: Copilot API main.js not found in npm cache."
+    fi
 fi
 
 # Start SillyTavern only if the local web server is not already responding.
